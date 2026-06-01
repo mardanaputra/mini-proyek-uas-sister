@@ -3,8 +3,8 @@ services:
   order:
     # gunakan docker image yang sudah dibuat dengan 'docker build' (lihat file 'dockerfile')
     build: .
-    # ekskusi 'order_service.py' saat container dijalankan
-    command: python order_service.py
+    # ekskusi '_service.py' saat container dijalankan
+    command: python booking_service.py
     # map port 8000 di container ke port 8000 di host
     ports:
       - "8000:8000"
