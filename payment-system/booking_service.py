@@ -3,7 +3,7 @@ from flask import Flask, request, jsonify
 import requests
 from supabase import create_client, Client
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder="static", static_url_path="")
 
 # Konfigurasi Supabase
 SUPABASE_URL = os.getenv("SUPABASE_URL", "https://xnaqushologntgglmsfz.supabase.co")
@@ -41,6 +41,56 @@ def find_leader():
         except Exception:
             continue
     return best
+
+# UI & Api Status Endpoints
+@app.route("/")
+def index():
+    return app.send_static_file("index.html")
+
+@app.get("/api/bookings")
+def get_bookings():
+    try:
+        try:
+            response = supabase.table("bookings").select("*").order("id", desc=True).limit(50).execute()
+        except Exception:
+            try:
+                response = supabase.table("bookings").select("*").order("created_at", desc=True).limit(50).execute()
+            except Exception:
+                response = supabase.table("bookings").select("*").execute()
+        return jsonify(response.data)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.get("/api/nodes-status")
+def nodes_status():
+    status_list = []
+    for node in PAYMENT_NODES:
+        name = node.replace("http://", "").split(":")[0]
+        try:
+            node_id = int(name.split("-")[-1])
+        except Exception:
+            node_id = 0
+            
+        try:
+            out = rpc_call(node, "who_is_leader", {}, timeout=0.6).get("result") or {}
+            status_list.append({
+                "name": name,
+                "id": node_id,
+                "url": node,
+                "status": "online",
+                "leader_id": out.get("leader_id"),
+                "is_leader": out.get("i_am_leader", False)
+            })
+        except Exception:
+            status_list.append({
+                "name": name,
+                "id": node_id,
+                "url": node,
+                "status": "offline",
+                "leader_id": None,
+                "is_leader": False
+            })
+    return jsonify(status_list)
 
 # ENDPOINT 1: Membuat Booking Baru
 @app.post("/bookings")

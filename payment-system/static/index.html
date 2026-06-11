@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DistriPay | Distributed Payment Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar or Brand Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-network-wired"></i>
+                </div>
+                <div>
+                    <h1>DistriPay</h1>
+                    <p class="subtitle">Dashboard Sistem Pembayaran Terdistribusi</p>
+                </div>
+            </div>
+            <div class="connection-status">
+                <span class="pulse-dot green" id="main-status-pulse"></span>
+                <span id="main-status-text">Terhubung ke Booking Service</span>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="app-content">
+            <!-- Node Monitor Section -->
+            <section class="nodes-section">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-server"></i> Node Payment Service (Hirschberg-Sinclair)</h2>
+                    <span class="live-indicator">LIVE POLLING (2s)</span>
+                </div>
+                <div class="nodes-grid" id="nodes-grid">
+                    <!-- Nodes will be rendered dynamically here -->
+                    <div class="node-card skeleton"></div>
+                    <div class="node-card skeleton"></div>
+                    <div class="node-card skeleton"></div>
+                </div>
+            </section>
+
+            <!-- Interaction & Control Panel -->
+            <div class="control-panel-grid">
+                <!-- Left: Booking Form -->
+                <section class="panel-card form-section">
+                    <h3><i class="fa-regular fa-calendar-plus"></i> Buat Booking Baru</h3>
+                    <form id="booking-form" autocomplete="off">
+                        <div class="form-group">
+                            <label for="input-email">Email Pelanggan</label>
+                            <div class="input-wrapper">
+                                <i class="fa-regular fa-envelope"></i>
+                                <input type="email" id="input-email" placeholder="nama@email.com" required>
+                            </div>
+                        </div>
+                        <div class="form-group-row">
+                            <div class="form-group">
+                                <label for="input-service">ID Layanan</label>
+                                <div class="input-wrapper">
+                                    <i class="fa-solid fa-tags"></i>
+                                    <input type="text" id="input-service" placeholder="SVC-101" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="input-amount">Jumlah Pembayaran (Rp)</label>
+                                <div class="input-wrapper">
+                                    <i class="fa-solid fa-rupiah-sign"></i>
+                                    <input type="number" id="input-amount" min="1000" placeholder="50000" required>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="btn-submit-booking">
+                            <span class="btn-text">Buat Booking</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </form>
+                </section>
+
+                <!-- Right: Simulation Helper -->
+                <section class="panel-card simulation-section">
+                    <h3><i class="fa-solid fa-circle-play"></i> Panduan Simulasi & Fault Tolerance</h3>
+                    <p>Simulasikan kegagalan jaringan atau node mati untuk menguji mekanisme <strong>Leader Election (Hirschberg-Sinclair)</strong>.</p>
+                    
+                    <div class="command-list">
+                        <div class="command-item">
+                            <div class="command-desc">Matikan Node Pemimpin (Leader)</div>
+                            <div class="command-box">
+                                <code id="cmd-stop-node">docker compose stop payment-3</code>
+                                <button class="btn-copy" onclick="copyText('cmd-stop-node')" title="Salin Perintah">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-desc">Hidupkan kembali Node sebelumnya</div>
+                            <div class="command-box">
+                                <code id="cmd-start-node">docker compose start payment-3</code>
+                                <button class="btn-copy" onclick="copyText('cmd-start-node')" title="Salin Perintah">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="command-item">
+                            <div class="command-desc">Pantau log konsensus / pemilihan</div>
+                            <div class="command-box">
+                                <code id="cmd-logs-node">docker compose logs -f</code>
+                                <button class="btn-copy" onclick="copyText('cmd-logs-node')" title="Salin Perintah">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Bookings List Section -->
+            <section class="bookings-section">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-receipt"></i> Daftar Booking & Transaksi</h2>
+                    <span class="live-indicator">AUTO REFRESH (5s)</span>
+                </div>
+                <div class="table-container">
+                    <table class="bookings-table" id="bookings-table">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Email Pelanggan</th>
+                                <th>Layanan</th>
+                                <th>Jumlah</th>
+                                <th>Status</th>
+                                <th>Metrik / Informasi</th>
+                                <th class="text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookings-list">
+                            <!-- Booking rows will be rendered here -->
+                            <tr class="empty-state">
+                                <td colspan="7">Memuat data booking...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modern Receipt Modal -->
+    <div class="modal-overlay" id="receipt-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-circle-check text-success"></i> Bukti Pembayaran Sukses</h3>
+                <button class="btn-close-modal" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="receipt-visual">
+                    <div class="receipt-amount-label">Jumlah Dibayar</div>
+                    <div class="receipt-amount" id="modal-amount">Rp 0</div>
+                    <div class="receipt-id-tag" id="modal-booking-id">Booking ID: --</div>
+                </div>
+                <div class="receipt-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Status Transaksi</span>
+                        <span class="detail-val badge badge-success">PAID</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Diproses Oleh Node</span>
+                        <span class="detail-val font-semibold" id="modal-node">--</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">ID Pemimpin (Leader ID)</span>
+                        <span class="detail-val" id="modal-leader">--</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Correlation ID</span>
+                        <span class="detail-val code-text" id="modal-correlation">--</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Receipt ID</span>
+                        <span class="detail-val code-text" id="modal-receipt-id">--</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Waktu Transaksi</span>
+                        <span class="detail-val" id="modal-time">--</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-full" id="btn-close-modal-footer">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
