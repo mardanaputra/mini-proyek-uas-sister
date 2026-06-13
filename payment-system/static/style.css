@@ -348,17 +348,7 @@ body {
     box-shadow: var(--shadow-glow-leader), 0 12px 30px -10px rgba(0, 0, 0, 0.6);
 }
 
-/* Node Server Graphics */
-.node-card::after {
-    content: '...';
-    position: absolute;
-    bottom: 0.75rem;
-    right: 1.25rem;
-    font-size: 1.5rem;
-    letter-spacing: 2px;
-    color: rgba(255,255,255,0.03);
-    pointer-events: none;
-}
+/* Node Server Graphics - removed ::after to prevent text overlap/collision */
 
 /* Node Header */
 .node-header {
@@ -459,6 +449,8 @@ body {
     justify-content: space-between;
     align-items: center;
     color: var(--text-secondary);
+    gap: 0.75rem;
+    flex-wrap: wrap;
 }
 
 .node-detail-row span.val {
@@ -570,7 +562,7 @@ body {
 
 .input-wrapper i {
     position: absolute;
-    left: 1.1rem;
+    left: 1.25rem;
     color: var(--text-muted);
     font-size: 0.95rem;
     pointer-events: none;
@@ -582,7 +574,7 @@ body {
     background-color: rgba(7, 9, 14, 0.65);
     border: 1px solid var(--border-color);
     border-radius: 12px;
-    padding: 0.85rem 1rem 0.85rem 2.75rem;
+    padding: 0.85rem 1rem 0.85rem 3.5rem;
     color: var(--text-primary);
     font-family: var(--font-body);
     font-size: 0.95rem;
@@ -680,7 +672,7 @@ body {
 }
 
 .btn-success {
-    background-gradient: linear-gradient(135deg, var(--color-success), #059669);
+    background: linear-gradient(135deg, var(--color-success), #059669);
     color: white;
     box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
 }
